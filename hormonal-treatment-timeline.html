@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline de Tratamento Hormonal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+            transform: translateX(-50%);
+        }
+
+        .phase {
+            position: relative;
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s forwards;
+        }
+
+        .phase:nth-child(1) { animation-delay: 0.2s; }
+        .phase:nth-child(2) { animation-delay: 0.4s; }
+        .phase:nth-child(3) { animation-delay: 0.6s; }
+        .phase:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .phase-content {
+            width: 45%;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .phase-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .phase-content.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f5f7ff 0%, #fff 100%);
+        }
+
+        .phase:nth-child(odd) .phase-content {
+            margin-left: 0;
+        }
+
+        .phase:nth-child(even) .phase-content {
+            margin-left: 55%;
+        }
+
+        .phase-marker {
+            position: absolute;
+            left: 50%;
+            top: 30px;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: 4px solid #667eea;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .phase:hover .phase-marker {
+            width: 40px;
+            height: 40px;
+            top: 25px;
+            background: #667eea;
+        }
+
+        .day-label {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .medication {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+
+        .medication-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .medication-dose {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .action-stop {
+            border-left-color: #e74c3c;
+        }
+
+        .action-stop .medication-name {
+            color: #e74c3c;
+        }
+
+        .action-start {
+            border-left-color: #27ae60;
+        }
+
+        .action-start .medication-name {
+            color: #27ae60;
+        }
+
+        .bleeding-info {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .bleeding-info .medication-name {
+            color: #f39c12;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .legend-color.stop { background: #e74c3c; }
+        .legend-color.start { background: #27ae60; }
+        .legend-color.waiting { background: #ffc107; }
+
+        .info-panel {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 300px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .info-panel.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-panel p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .phase-content {
+                width: 100%;
+                margin-left: 0 !important;
+            }
+
+            .timeline-line {
+                left: 20px;
+            }
+
+            .phase-marker {
+                left: 20px;
+            }
+
+            .info-panel {
+                position: static;
+                transform: none;
+                margin-top: 20px;
+                max-width: 100%;
+            }
+
+            .legend {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 2s ease;
+            animation: progressAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes progressAnimation {
+            0%, 100% { width: 0%; }
+            50% { width: 100%; }
+        }
+
+        .note {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .note strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Timeline de Tratamento Hormonal</h1>
+        <p class="subtitle">Protocolo de transição medicamentosa - Visualização interativa</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-line"></div>
+
+            <!-- Phase 1 -->
+            <div class="phase" data-phase="1">
+                <div class="phase-marker"></div>
+                <div class="phase-content" onclick="togglePhase(1)">
+                    <div class="day-label">DIA 0</div>
+                    <div class="medication action-stop">
+                        <div class="medication-name">🛑 PARAR: Nextela</div>
+                        <div class="medication-dose">Suspender uso imediatamente</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="medication action-start">
+                        <div class="medication-name">✅ INICIAR: Noretisterona</div>
+                        <div class="medication-dose">Dose: 10mg, 3x ao dia (total 30mg/dia)</div>
+                    </div>
+                    <div class="note">
+                        <strong>Importante:</strong> Iniciar Noretisterona no mesmo dia que parar Nextela
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div class="phase" data-phase="2">
+                <div class="phase-marker"></div>
+                <div class="phase-content" onclick="togglePhase(2)">
+                    <div class="day-label">DIA 7-10</div>
+                    <div class="medication action-stop">
+                        <div class="medication-name">🛑 PARAR: Noretisterona</div>
+                        <div class="medication-dose">Suspender após 7-10 dias de uso</div>
+                    </div>
+                    <div class="note">
+                        <strong>Duração:</strong> Uso por 7 a 10 dias conforme orientação médica
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div class="phase" data-phase="3">
+                <div class="phase-marker"></div>
+                <div class="phase-content" onclick="togglePhase(3)">
+                    <div class="day-label">DIA 10-15</div>
+                    <div class="bleeding-info">
+                        <div class="medication-name">⏳ AGUARDAR: Sangramento de Privação</div>
+                        <div class="medication-dose">Duração esperada: 2-5 dias</div>
+                        <div class="medication-dose">Período de espera: Dias 10-15 após início</div>
+                    </div>
+                    <div class="note">
+                        <strong>Normal:</strong> Sangramento causado pela suspensão hormonal. Este é um efeito esperado e necessário.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4 -->
+            <div class="phase" data-phase="4">
+                <div class="phase-marker"></div>
+                <div class="phase-content" onclick="togglePhase(4)">
+                    <div class="day-label">DIA 1 DO SANGRAMENTO</div>
+                    <div class="medication action-start">
+                        <div class="medication-name">✅ INICIAR: Slinda</div>
+                        <div class="medication-dose">Dose: Drospirenona 4mg/dia</div>
+                    </div>
+                    <div class="arrow">+</div>
+                    <div class="medication action-start">
+                        <div class="medication-name">✅ INICIAR: Espironolactona</div>
+                        <div class="medication-dose">Dose: 50mg/dia</div>
+                    </div>
+                    <div class="note">
+                        <strong>Timing crucial:</strong> Iniciar ambas as medicações no primeiro dia do sangramento de privação
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color stop"></div>
+                <span>Parar medicação</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color start"></div>
+                <span>Iniciar medicação</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color waiting"></div>
+                <span>Período de espera/observação</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+        <h3 id="infoPanelTitle">Informações</h3>
+        <p id="infoPanelContent">Clique em uma fase para ver mais detalhes</p>
+    </div>
+
+    <script>
+        const phaseInfo = {
+            1: {
+                title: "Fase Inicial - Transição",
+                content: "Nesta fase, você para o medicamento atual (Nextela) e inicia Noretisterona em dose alta (30mg/dia dividido em 3 tomadas). Esta medicação prepara o organismo para a próxima fase."
+            },
+            2: {
+                title: "Suspensão da Noretisterona",
+                content: "Após 7-10 dias de uso, a Noretisterona é suspensa. Esta suspensão é planejada para desencadear o sangramento de privação na próxima fase."
+            },
+            3: {
+                title: "Sangramento de Privação",
+                content: "O sangramento de privação é esperado entre os dias 10-15 e deve durar de 2 a 5 dias. É uma resposta normal do organismo à suspensão hormonal e é necessário para o protocolo."
+            },
+            4: {
+                title: "Nova Terapia Hormonal",
+                content: "No primeiro dia do sangramento, inicia-se a nova terapia com Slinda (drospirenona) e Espironolactona. Esta combinação será a terapia de manutenção contínua."
+            }
+        };
+
+        function togglePhase(phaseNumber) {
+            // Remove active class from all phases
+            document.querySelectorAll('.phase-content').forEach(phase => {
+                phase.classList.remove('active');
+            });
+
+            // Add active class to clicked phase
+            const clickedPhase = document.querySelector(`[data-phase="${phaseNumber}"] .phase-content`);
+            clickedPhase.classList.add('active');
+
+            // Show info panel
+            const infoPanel = document.getElementById('infoPanel');
+            const info = phaseInfo[phaseNumber];
+
+            document.getElementById('infoPanelTitle').textContent = info.title;
+            document.getElementById('infoPanelContent').textContent = info.content;
+
+            infoPanel.classList.add('show');
+
+            // Scroll to phase smoothly
+            clickedPhase.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const activePhase = document.querySelector('.phase-content.active');
+            if (!activePhase) return;
+
+            const currentPhase = parseInt(activePhase.closest('.phase').dataset.phase);
+
+            if (e.key === 'ArrowDown' && currentPhase < 4) {
+                togglePhase(currentPhase + 1);
+            } else if (e.key === 'ArrowUp' && currentPhase > 1) {
+                togglePhase(currentPhase - 1);
+            }
+        });
+
+        // Auto-activate first phase after animations
+        setTimeout(() => {
+            togglePhase(1);
+        }, 1500);
+
+        // Add click outside to close info panel on mobile
+        document.addEventListener('click', (e) => {
+            const infoPanel = document.getElementById('infoPanel');
+            const phaseContent = e.target.closest('.phase-content');
+
+            if (!phaseContent && !infoPanel.contains(e.target) && window.innerWidth > 768) {
+                infoPanel.classList.remove('show');
+                document.querySelectorAll('.phase-content').forEach(phase => {
+                    phase.classList.remove('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
