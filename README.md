@@ -68,6 +68,10 @@ In addition to the packages specified in the table above, the following packages
 
 See [Dockerfile](Dockerfile) for the full details of installed packages.
 
+## Famous Repositories
+
+Looking for great open-source repositories to star and learn from? See [FAMOUS_REPOS.md](FAMOUS_REPOS.md) for a curated list of the most popular and influential GitHub repositories every developer should know.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
