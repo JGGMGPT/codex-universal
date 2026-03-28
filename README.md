@@ -53,3 +53,27 @@ In addition to the packages specified in the table above, the following packages
 - `bazelisk` / `bazel`
 
 See [Dockerfile](Dockerfile) for the full details of installed packages.
+
+## Pulling useful repositories
+
+A helper script `/opt/codex/pull_repos.sh` is bundled in the image. Run it inside a container to clone (or update) a curated set of commonly used repositories into a target directory (default: `/workspace/repos`):
+
+```sh
+/opt/codex/pull_repos.sh            # clone into /workspace/repos
+/opt/codex/pull_repos.sh ~/my-repos # clone into a custom directory
+```
+
+The script clones each repository with `--depth 1` for speed and runs `git pull --ff-only` if a clone already exists. The curated list covers:
+
+| Category | Repositories |
+| -------- | ------------ |
+| OpenAI SDKs & tools | `openai-python`, `openai-node`, `openai-go`, `codex` |
+| Python frameworks | `fastapi`, `django`, `flask`, `requests`, `pydantic`, `sqlmodel` |
+| Node / TypeScript | `express`, `nest`, `prisma`, `next.js` |
+| Go | `gin`, `fiber` |
+| Rust | `tokio`, `actix-web` |
+| Developer utilities | `nickel`, `bat`, `ripgrep`, `fzf`, `tldr`, `gitignore` |
+| AI / ML | `transformers`, `langchain` |
+
+You can also run the script from the host before starting the container and mount the resulting directory into `/workspace/repos`.
+
