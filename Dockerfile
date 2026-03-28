@@ -227,6 +227,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY setup_universal.sh /opt/codex/setup_universal.sh
 RUN chmod +x /opt/codex/setup_universal.sh
 
+COPY pull_repos.sh /opt/codex/pull_repos.sh
+RUN chmod +x /opt/codex/pull_repos.sh
+
 COPY entrypoint.sh /opt/entrypoint.sh
 RUN chmod +x /opt/entrypoint.sh
 
